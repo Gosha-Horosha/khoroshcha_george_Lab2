@@ -1,0 +1,16 @@
+# Данные не должны отслеживаться гитом (требование задания)
+data/
+
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+*.egg-info
+
+# Virtual environments
+.venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/

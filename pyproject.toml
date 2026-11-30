@@ -1,0 +1,23 @@
+[project]
+name = "khoroshcha-george-lab2"
+version = "0.1.0"
+description = "Лабораторная 2: модель цены аренды квартиры (вариант 33)"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "ipykernel>=7.4.0",
+    "matplotlib>=3.10",
+    "nbclient>=0.11",
+    "nbconvert>=7.16",
+    "nbformat>=5.11",
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "scikit-learn>=1.6",
+    "seaborn>=0.13",
+    "shap>=0.54",
+    "joblib>=1.4",
+    "pyarrow>=18.0",
+]
+
+[tool.uv]
+package = false
