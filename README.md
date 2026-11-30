@@ -21,13 +21,15 @@
    - `notebooks/01_preparation.ipynb` — определение формата, аудит, очистка (дубли, пустой таргет), сплит train/val/test → `data/interim/` в исходном виде;
    - `notebooks/02_feature_engineering.ipynb` — EDA по train, очистка и признаки внутри sklearn `Pipeline` (fit только на train) → `data/processed/`, `models/preprocessing_pipeline.joblib`;
    - `notebooks/03_modeling.ipynb` — baseline + модели, таблица метрик на валидации, лучшая модель → `models/best_model.joblib`.
-3. Инференс на тестовых данных (например, на отложенной test-выборке):
+3. Инференс на сырой тестовой выборке:
 
    ```bash
-   python inference.py --input data/interim/rent_v33_test.csv --output predictions.csv
+   python inference.py --test_path data/interim/rent_v33_test.csv
    ```
 
-   Скрипт загружает полный Pipeline из `models/best_model.joblib` и сохраняет предсказания `rent_rub_pred` (+ `listing_id`, если он есть во входном файле).
+   Скрипт загружает полный Pipeline из `models/best_model.joblib` и рядом с тестовым файлом сохраняет:
+   - `rent_v33_test_predicts.csv` — тестовая выборка + колонка `predict`;
+   - `rent_v33_test_metrics.txt` — метрики на тесте `R2=...|MAE=...|RMSE=...` (если в файле есть колонка `rent_rub`).
 
 ## Структура репозитория
 
@@ -55,8 +57,14 @@
 Лучшая модель — **Ridge (α под CV) поверх polynomial(deg=2) числовых признаков с log1p таргетом**, сохранена целиком (препроцессинг + log-обёртка + модель) в `models/best_model.joblib`.
 Подробно: `notebooks/03_modeling.ipynb` — 5-fold CV на train + метрики на val для всех моделей, feature selection (SelectKBest), интерпретация (коэффициенты, permutation importance, SHAP).
 
-Метрики (валидация, 2 429 строк; полная таблица — `models/metrics_val.csv`):
+Качество лучшей модели (полная таблица по всем моделям на val — `models/metrics_val.csv`):
+
+| выборка | R² | MAE, ₽ | RMSE, ₽ |
+|---|---:|---:|---:|
+| val, 2 429 строк (отбор модели) | 0.8999 | 3 460 | 4 963 |
+| test, 2 429 строк (финальная оценка) | 0.8998 | 3 505 | 5 088 |
 
 ## Использование ИИ-ассистента
 
-ИИ-ассистент использовался для scaffolding репозитория (структура, `.gitignore`, `README`, `inference.py`), рефакторинга модулей (`modules/`) и черновиков ноутбуков моделирования (CV, подбор моделей, интерпретация). Сами проверяли: чистый прогон ноутбуков 01→03 сверху вниз без ошибок
+ИИ-ассистент использовался для scaffolding репозитория (структура, `.gitignore`, `README`, `inference.py`), рефакторинга модулей (`modules/`) и черновиков ноутбуков моделирования (CV, подбор моделей, интерпретация, анализ остатков).
+Сами проверяли: чистый прогон ноутбуков 01→03 сверху вниз без ошибок на чистом клоне, метрики на отложенных val/test (таблица выше), что предобработка целиком внутри Pipeline со статистиками по train, smoke-тест `inference.py --test_path` и отсутствие `data/` в git.
